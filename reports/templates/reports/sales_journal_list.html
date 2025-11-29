@@ -1,0 +1,119 @@
+
+<!-- reports/templates/reports/sales_journal_list.html -->
+{% extends 'pos/base.html' %}
+{% load reports_extras %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Sales Journal</h2>
+    
+    <!-- Filter Form -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="start_date" class="form-label">Start Date</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" 
+                           value="{{ start_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label for="end_date" class="form-label">End Date</label>
+                    <input type="date" class="form-control" id="end_date" name="end_date" 
+                           value="{{ end_date }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">&nbsp;</label>
+                    <div>
+                        <button type="submit" class="btn btn-primary">Filter</button>
+                        <a href="{% url 'reports:sales_journal_list' %}" class="btn btn-secondary">Clear</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Total Entries</h6>
+                    <h4>{{ summary.entry_count|default:0 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Total Sales</h6>
+                    <h4>${{ summary.total_sales|default:0|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Total COGS</h6>
+                    <h4>${{ summary.total_cogs|default:0|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Total Profit</h6>
+                    <h4 class="text-success">${{ summary.total_profit|default:0|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Journal Entries Table -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Journal Entries</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Sales</th>
+                        <th>COGS</th>
+                        <th>Gross Profit</th>
+                        <th>Profit %</th>
+                        <th>Transactions</th>
+                        <th>Posted By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for journal in journals %}
+                    {% with profit_margin=journal.gross_profit|divide:journal.total_sales_amount|multiply:100 %}
+                    <tr>
+                        <td>{{ journal.journal_date }}</td>
+                        <td>${{ journal.total_sales_amount|floatformat:2 }}</td>
+                        <td>${{ journal.total_cost_of_goods|floatformat:2 }}</td>
+                        <td class="{% if journal.gross_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            ${{ journal.gross_profit|floatformat:2 }}
+                        </td>
+                        <td>{{ profit_margin|floatformat:1 }}%</td>
+                        <td>{{ journal.total_transactions }}</td>
+                        <td>{{ journal.posted_by.username }}</td>
+                        <td>
+                            <a href="{% url 'reports:sales_journal_detail' journal.id %}" 
+                               class="btn btn-sm btn-primary">View</a>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="text-center">No journal entries found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

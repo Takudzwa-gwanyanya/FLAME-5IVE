@@ -1,0 +1,112 @@
+{% extends 'pos/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="display-4"><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+            <p class="lead text-muted">Welcome back, {{ user.username }}!</p>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-3 mb-4">
+            <div class="card border-primary">
+                <div class="card-body text-center">
+                    <i class="fas fa-box fa-3x text-primary mb-3"></i>
+                    <h5 class="card-title">Total Products</h5>
+                    <h2 class="display-4">{{ total_products }}</h2>
+                    {% if user.role == 'owner' %}
+                        <a href="{% url 'product_list' %}" class="btn btn-sm btn-primary mt-2">View Products</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card border-success">
+                <div class="card-body text-center">
+                    <i class="fas fa-dollar-sign fa-3x text-success mb-3"></i>
+                    <h5 class="card-title">Inventory Value</h5>
+                    <h2 class="display-4">${{ total_inventory_value|floatformat:2 }}</h2>
+                    <a href="{% url 'inventory_list' %}" class="btn btn-sm btn-success mt-2">View Inventory</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-4">
+            <div class="card border-warning">
+                <div class="card-body text-center">
+                    <i class="fas fa-truck fa-3x text-warning mb-3"></i>
+                    <h5 class="card-title">Pending Stock</h5>
+                    <h2 class="display-4">{{ pending_stock_projects }}</h2>
+                    <a href="{% url 'stock_project_list' %}" class="btn btn-sm btn-warning mt-2">View Projects</a>
+                </div>
+            </div>
+        </div>
+        {% if user.role == 'owner' %}
+        <div class="col-md-3 mb-4">
+            <div class="card border-danger">
+                <div class="card-body text-center">
+                    <i class="fas fa-clipboard-check fa-3x text-danger mb-3"></i>
+                    <h5 class="card-title">Pending Reports</h5>
+                    <h2 class="display-4">{{ pending_eod_reports }}</h2>
+                    <a href="{% url 'eod_list' %}" class="btn btn-sm btn-danger mt-2">View Reports</a>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        <div class="col-md-3 mb-4">
+            <div class="card border-info">
+                <div class="card-body text-center">
+                    <i class="fas fa-chart-bar fa-3x text-info mb-3"></i>
+                    <h5 class="card-title">Sales Reports</h5>
+                    <a href="{% url 'reports:dashboard' %}" class="btn btn-sm btn-info mt-2">View Reports Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header"><h5><i class="fas fa-tasks"></i> Quick Actions</h5></div>
+                <div class="card-body">
+                    <div class="row">
+                        {% if user.role == 'cashier' %}
+                            <div class="col-md-4 mb-3">
+                                <a href="{% url 'pos_interface' %}" class="btn btn-lg btn-primary w-100">
+                                    <i class="fas fa-shopping-cart"></i><br><span class="mt-2 d-block">Open POS</span>
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="{% url 'eod_submit' %}" class="btn btn-lg btn-success w-100">
+                                    <i class="fas fa-calendar-check"></i><br><span class="mt-2 d-block">Submit EOD Report</span>
+                                </a>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <a href="{% url 'stock_project_list' %}" class="btn btn-lg btn-warning w-100">
+                                    <i class="fas fa-box-open"></i><br><span class="mt-2 d-block">Accept Stock</span>
+                                </a>
+                            </div>
+                        {% endif %}
+                        {% if user.role == 'owner' %}
+                            <div class="col-md-3 mb-3">
+                                <a href="{% url 'product_create' %}" class="btn btn-lg btn-primary w-100">
+                                    <i class="fas fa-plus-circle"></i><br><span class="mt-2 d-block">Add Product</span>
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="{% url 'supplier_create' %}" class="btn btn-lg btn-info w-100">
+                                    <i class="fas fa-user-plus"></i><br><span class="mt-2 d-block">Add Supplier</span>
+                                </a>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <a href="{% url 'eod_list' %}" class="btn btn-lg btn-warning w-100">
+                                    <i class="fas fa-file-invoice"></i><br><span class="mt-2 d-block">Review EOD Reports</span>
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

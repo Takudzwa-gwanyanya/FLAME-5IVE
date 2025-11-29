@@ -1,0 +1,135 @@
+{% extends 'pos/base.html' %}
+{% load reports_extras %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Daily Sales Detail - {{ eod_report.report_date }}</h2>
+        <div>
+            <a href="{% url 'eod_list' %}" class="btn btn-secondary">Back to EOD Reports</a>
+            {% if user.role == 'owner' and eod_report.status == 'accepted' and not journal_entry %}
+            <a href="{% url 'reports:post_to_journal' eod_report.id %}"
+               class="btn btn-success">Post to Journal</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Report Status -->
+    <div class="alert {% if eod_report.status == 'accepted' %}alert-success{% else %}alert-warning{% endif %}">
+        <strong>Status:</strong> {{ eod_report.get_status_display }}
+        {% if journal_entry %}
+        | <strong>Posted to Journal:</strong>
+        <a href="{% url 'reports:sales_journal_detail' journal_entry.id %}">View Journal Entry</a>
+        {% endif %}
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Total Sales</h6>
+                    <h4>${{ transaction_summary.total_sales|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Transactions</h6>
+                    <h4>{{ transaction_summary.total_transactions }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Cash Received</h6>
+                    <h4>${{ transaction_summary.total_cash_received|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Change Given</h6>
+                    <h4>${{ transaction_summary.total_change_given|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product Sales Breakdown -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Product Sales Breakdown</h5>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Quantity Sold</th>
+                        <th>Total Amount</th>
+                        <th># Transactions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in product_sales %}
+                    <tr>
+                        <td>{{ item.product__description }}</td>
+                        <td>
+                            <span class="badge bg-{% if item.product__category == 'grocery' %}primary{% else %}info{% endif %}">
+                                {{ item.product__category|title }}
+                            </span>
+                        </td>
+                        <td>{{ item.total_quantity|floatformat:2 }}</td>
+                        <td>${{ item.total_amount|floatformat:2 }}</td>
+                        <td>{{ item.transaction_count }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- Individual Transactions -->
+    <div class="card">
+        <div class="card-header">
+            <h5>All Transactions</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>Transaction ID</th>
+                        <th>Cashier</th>
+                        <th>Total</th>
+                        <th>Cash Tendered</th>
+                        <th>Change</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaction in transactions %}
+                    <tr>
+                        <td>{{ transaction.timestamp|time:"H:i" }}</td>
+                        <td>#{{ transaction.id }}</td>
+                        <td>{{ transaction.cashier.username }}</td>
+                        <td>${{ transaction.total_amount|floatformat:2 }}</td>
+                        <td>${{ transaction.cash_tendered|floatformat:2 }}</td>
+                        <td>${{ transaction.change_given|floatformat:2 }}</td>
+                        <td>
+                            <a href="{% url 'reports:transaction_detail' transaction.id %}"
+                               class="btn btn-sm btn-info">Details</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

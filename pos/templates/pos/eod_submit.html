@@ -1,0 +1,145 @@
+{% extends 'pos/base.html' %}
+{% block title %}Submit End of Day Report{% endblock %}
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="row">
+        <div class="col-lg-8 offset-lg-2">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4><i class="fas fa-calendar-check"></i> Submit End of Day Report</h4>
+                </div>
+                <div class="card-body">
+                    {% if existing_report %}
+                        {% if existing_report.status == 'accepted' %}
+                            <div class="alert alert-danger">
+                                <i class="fas fa-lock"></i> <strong>Report Locked!</strong>
+                                <br>Today's end of day report has already been accepted and locked by {{ existing_report.accepted_by.username }} on {{ existing_report.accepted_at|date:"M d, Y H:i" }}.
+                                <br>No further submissions are allowed.
+                            </div>
+                        {% elif existing_report.status == 'submitted' %}
+                            <div class="alert alert-warning">
+                                <i class="fas fa-clock"></i> <strong>Already Submitted</strong>
+                                <br>Today's report was already submitted at {{ existing_report.submitted_at|date:"M d, Y H:i" }}.
+                                <br>You can submit again to update the report.
+                            </div>
+                        {% endif %}
+                    {% endif %}
+
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Please review today's sales summary before submitting.
+                    </div>
+
+                    <h5 class="mb-4">Today's Sales Summary</h5>
+                    
+                    <!-- Summary Cards -->
+                    <div class="row text-center mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light border-success">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Total Sales</h6>
+                                    <h2 class="text-success mb-0">${{ total_sales|floatformat:2 }}</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light border-primary">
+                                <div class="card-body">
+                                    <h6 class="text-muted mb-2">Total Transactions</h6>
+                                    <h2 class="text-primary mb-0">{{ total_transactions }}</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sales by Category -->
+                    <h5 class="mb-3">Sales Breakdown by Category</h5>
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Category</th>
+                                    <th class="text-end">Amount</th>
+                                    <th class="text-end">Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-success"><i class="fas fa-shopping-bag"></i> Grocery</span>
+                                    </td>
+                                    <td class="text-end"><strong>${{ grocery_sales|floatformat:2 }}</strong></td>
+                                    <td class="text-end">
+                                        {% if total_sales > 0 %}
+                                            {% widthratio grocery_sales total_sales 100 %}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-info"><i class="fas fa-wine-glass"></i> Beverages</span>
+                                    </td>
+                                    <td class="text-end"><strong>${{ beverages_sales|floatformat:2 }}</strong></td>
+                                    <td class="text-end">
+                                        {% if total_sales > 0 %}
+                                            {% widthratio beverages_sales total_sales 100 %}%
+                                        {% else %}
+                                            0%
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tfoot class="table-secondary">
+                                <tr>
+                                    <th><i class="fas fa-check-double"></i> TOTAL</th>
+                                    <th class="text-end">${{ total_sales|floatformat:2 }}</th>
+                                    <th class="text-end">100%</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="alert alert-warning">
+                            <i class="fas fa-exclamation-triangle"></i> 
+                            <strong>Important:</strong> Once submitted, this report will be sent to the owner for approval. 
+                            After approval, today's sales will be locked.
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            {% if not existing_report or existing_report.status != 'accepted' %}
+                                <button type="submit" class="btn btn-success btn-lg">
+                                    <i class="fas fa-check-circle"></i> Submit Report
+                                </button>
+                            {% endif %}
+                            <a href="{% url 'eod_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Back to Reports
+                            </a>
+                        </div>
+                    </form>
+
+                    <!-- No Sales Alert -->
+                    {% if total_transactions == 0 %}
+                    <div class="alert alert-info mt-4">
+                        <i class="fas fa-info-circle"></i> 
+                        <strong>No sales recorded today.</strong> You can still submit an empty report.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-success {
+        border-color: #28a745 !important;
+    }
+
+    .border-primary {
+        border-color: #007bff !important;
+    }
+</style>
+{% endblock %}

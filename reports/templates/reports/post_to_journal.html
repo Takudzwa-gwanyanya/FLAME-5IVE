@@ -1,0 +1,65 @@
+{% extends 'pos/base.html' %}
+{% load reports_extras %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Post to Sales Journal</h2>
+    
+    <div class="alert alert-info">
+        <strong>Confirm Journal Posting</strong><br>
+        You are about to post the accepted EOD report for <strong>{{ eod_report.report_date }}</strong> 
+        to the sales journal. This action will create a permanent journal entry.
+    </div>
+    
+    <!-- Preview Card -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5>Journal Entry Preview</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Date:</strong> {{ eod_report.report_date }}</p>
+                    <p><strong>Total Sales:</strong> ${{ eod_report.total_sales_amount|floatformat:2 }}</p>
+                    <p><strong>Total Transactions:</strong> {{ transaction_count }}</p>
+                    <p><strong>Grocery Sales:</strong> ${{ eod_report.grocery_sales|floatformat:2 }}</p>
+                    <p><strong>Beverages Sales:</strong> ${{ eod_report.beverages_sales|floatformat:2 }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Submitted By:</strong> {{ eod_report.submitted_by.username }}</p>
+                    <p><strong>Accepted By:</strong> {{ eod_report.accepted_by.username }}</p>
+                    <p><strong>Cost of Goods Sold:</strong> ${{ total_cogs|floatformat:2 }}</p>
+                    <p><strong>Gross Profit:</strong> 
+                        <span class="{% if gross_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            ${{ gross_profit|floatformat:2 }}
+                        </span>
+                    </p>
+                    <p><strong>Profit Margin:</strong> 
+                        {% with margin=gross_profit|divide:eod_report.total_sales_amount|multiply:100 %}
+                        {{ margin|floatformat:1 }}%
+                        {% endwith %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Posting Form -->
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="mb-3">
+            <label for="notes" class="form-label">Notes (Optional)</label>
+            <textarea class="form-control" id="notes" name="notes" rows="3" 
+                      placeholder="Add any notes about this journal entry..."></textarea>
+        </div>
+        
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Confirm & Post to Journal</button>
+            <a href="{% url 'reports:daily_sales_detail' eod_report.id %}" 
+               class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+```

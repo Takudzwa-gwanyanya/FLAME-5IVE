@@ -1,0 +1,65 @@
+{% extends 'pos/base.html' %}
+{% block title %}Accept Stock Project{% endblock %}
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header bg-warning">
+                    <h4><i class="fas fa-box-open"></i> Accept Stock Project #{{ stock_project.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i> Please verify the physical stock before accepting.
+                    </div>
+                    <h5>Project Details</h5>
+                    <table class="table">
+                        <tr><th width="30%">Supplier:</th><td>{{ stock_project.supplier.name }}</td></tr>
+                        <tr><th>Created By:</th><td>{{ stock_project.created_by.username }}</td></tr>
+                        <tr><th>Created Date:</th><td>{{ stock_project.created_at|date:"M d, Y H:i" }}</td></tr>
+                        {% if stock_project.notes %}
+                        <tr><th>Notes:</th><td>{{ stock_project.notes }}</td></tr>
+                        {% endif %}
+                    </table>
+                    <h5 class="mt-4">Items to Receive</h5>
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Product</th>
+                                    <th class="text-end">Quantity</th>
+                                    <th class="text-end">Unit Cost</th>
+                                    <th class="text-end">Total Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in stock_project.line_items.all %}
+                                <tr>
+                                    <td>{{ item.product.description }}</td>
+                                    <td class="text-end">{{ item.quantity_received }}</td>
+                                    <td class="text-end">${{ item.product.unit_cost }}</td>
+                                    <td class="text-end">
+                                        <strong>${{ item.product.unit_cost|floatformat:2 }}</strong>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <form method="post" class="mt-4">
+                        {% csrf_token %}
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="fas fa-check-circle"></i> Accept and Add to Inventory
+                            </button>
+                            <a href="{% url 'stock_project_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}POS System{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #ecf0f1;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            z-index: 1000;
+            overflow-y: auto;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-brand {
+            padding: 25px 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-brand h4 {
+            color: white;
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.3rem;
+        }
+
+        .sidebar-brand i {
+            font-size: 1.8rem;
+            color: #3498db;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-menu .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-menu .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-left-color: #3498db;
+        }
+
+        .sidebar-menu .menu-item.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            color: #3498db;
+            border-left-color: #3498db;
+        }
+
+        .sidebar-menu .menu-item i {
+            width: 24px;
+            margin-right: 12px;
+            font-size: 1.1rem;
+        }
+
+        .sidebar-menu .menu-item a {
+            color: inherit;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .sidebar-submenu {
+            background-color: rgba(0, 0, 0, 0.2);
+            display: none;
+            flex-direction: column;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .sidebar-submenu.show {
+            display: flex;
+            max-height: 500px;
+        }
+
+        .sidebar-submenu .submenu-item {
+            padding: 12px 20px 12px 50px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-submenu .submenu-item:hover,
+        .sidebar-submenu .submenu-item.active {
+            color: #3498db;
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .sidebar-submenu .submenu-item a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .menu-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .menu-toggle .arrow {
+            transition: transform 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .menu-toggle.expanded .arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Minimized Sidebar */
+        .sidebar.minimized {
+            width: 80px;
+        }
+
+        .sidebar.minimized .sidebar-brand {
+            justify-content: center;
+            padding: 20px 10px;
+        }
+
+        .sidebar.minimized .sidebar-brand h4 {
+            display: none;
+        }
+
+        .sidebar.minimized .sidebar-brand i {
+            font-size: 2rem;
+            margin: 0;
+        }
+
+        .sidebar.minimized .menu-item span,
+        .sidebar.minimized .menu-item .arrow {
+            display: none;
+        }
+
+        .sidebar.minimized .menu-item {
+            justify-content: center;
+            padding: 15px 10px;
+        }
+
+        .sidebar.minimized .menu-item i {
+            margin: 0;
+        }
+
+        .sidebar.minimized .sidebar-submenu {
+            display: none !important;
+        }
+
+        .minimize-btn {
+            background: none;
+            border: none;
+            color: rgba(255, 255, 255, 0.8);
+            cursor: pointer;
+            padding: 10px;
+            margin-right: 10px;
+            font-size: 1.2rem;
+            transition: color 0.3s ease;
+        }
+
+        .minimize-btn:hover {
+            color: white;
+        }
+
+        /* Adjust main content when sidebar is minimized */
+        .main-content.sidebar-minimized {
+            margin-left: 80px;
+        }
+
+        .topbar.sidebar-minimized {
+            left: 80px;
+        }
+
+        /* Top Bar */
+        .topbar {
+            background-color: white;
+            border-bottom: 1px solid #e0e0e0;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            position: fixed;
+            top: 0;
+            right: 0;
+            left: 0;
+            z-index: 999;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #2c3e50;
+            cursor: pointer;
+            display: none;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-info .badge {
+            padding: 4px 8px;
+            font-size: 0.8rem;
+        }
+
+        .logout-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .logout-btn:hover {
+            background-color: #c0392b;
+            color: white;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 280px;
+            margin-top: 70px;
+            padding: 30px 20px;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* Card Styles */
+        .card {
+            border: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            border-radius: 8px 8px 0 0;
+            padding: 15px 20px;
+        }
+
+        .card-body {
+            padding: 20px;
+        }
+
+        /* Alert Messages */
+        .alert {
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: 100%;
+                position: fixed;
+                left: -280px;
+                transition: left 0.3s ease;
+                z-index: 1001;
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: rgba(0, 0, 0, 0.5);
+                z-index: 999;
+            }
+
+            .sidebar-overlay.show {
+                display: block;
+            }
+
+            .sidebar-toggle {
+                display: block;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px 10px;
+            }
+
+            .topbar {
+                left: 0;
+                right: 0;
+            }
+
+            .topbar-right {
+                gap: 10px;
+            }
+
+            .user-info {
+                flex-direction: column;
+                align-items: flex-end;
+                font-size: 0.9rem;
+            }
+
+            .logout-btn {
+                padding: 4px 8px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .main-content {
+                padding: 10px 8px;
+            }
+
+            .card {
+                margin-bottom: 15px;
+            }
+
+            .card-body {
+                padding: 15px;
+            }
+
+            .topbar {
+                padding: 10px 15px;
+            }
+
+            .user-info span {
+                display: none;
+            }
+
+            .user-info .badge {
+                display: block;
+            }
+        }
+
+        /* Scrollbar */
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <button class="minimize-btn" id="minimizeBtn" title="Minimize Sidebar">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <i class="fas fa-cash-register"></i>
+            <h4>POS</h4>
+        </div>
+
+        <div class="sidebar-menu">
+            {% if user.is_authenticated %}
+                <!-- Dashboard -->
+                <div class="menu-item {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <a href="{% url 'dashboard' %}">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </div>
+
+                <!-- Management (Owner Only) -->
+                {% if user.role == 'owner' %}
+                    <div class="menu-item" onclick="toggleSubmenu(this)">
+                        <div class="menu-toggle">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="fas fa-cog"></i>
+                                <span>Management</span>
+                            </div>
+                            <i class="fas fa-chevron-down arrow"></i>
+                        </div>
+                    </div>
+                    <div class="sidebar-submenu">
+                        <div class="submenu-item {% if request.resolver_match.url_name == 'product_list' %}active{% endif %}">
+                            <a href="{% url 'product_list' %}"><i class="fas fa-cube"></i> Products</a>
+                        </div>
+                        <div class="submenu-item {% if request.resolver_match.url_name == 'supplier_list' %}active{% endif %}">
+                            <a href="{% url 'supplier_list' %}"><i class="fas fa-truck"></i> Suppliers</a>
+                        </div>
+                        <div class="submenu-item {% if request.resolver_match.url_name == 'stock_project_create' %}active{% endif %}">
+                            <a href="{% url 'stock_project_create' %}"><i class="fas fa-plus-circle"></i> Create Stock</a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Inventory -->
+                <div class="menu-item {% if request.resolver_match.url_name == 'inventory_list' %}active{% endif %}">
+                    <a href="{% url 'inventory_list' %}">
+                        <i class="fas fa-boxes"></i>
+                        <span>Inventory</span>
+                    </a>
+                </div>
+
+                <!-- Stock Projects -->
+                <div class="menu-item {% if request.resolver_match.url_name == 'stock_project_list' %}active{% endif %}">
+                    <a href="{% url 'stock_project_list' %}">
+                        <i class="fas fa-dolly"></i>
+                        <span>Stock Projects</span>
+                    </a>
+                </div>
+
+                <!-- POS (Cashier Only) -->
+                {% if user.role == 'cashier' %}
+                    <div class="menu-item {% if request.resolver_match.url_name == 'pos_interface' %}active{% endif %}">
+                        <a href="{% url 'pos_interface' %}">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span>POS</span>
+                        </a>
+                    </div>
+                {% endif %}
+
+                <!-- Reports Dropdown (Owner Only) -->
+                {% if user.role == 'owner' %}
+                    <div class="menu-item" onclick="toggleSubmenu(this)">
+                        <div class="menu-toggle">
+                            <div style="display: flex; align-items: center; gap: 12px;">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Reports</span>
+                            </div>
+                            <i class="fas fa-chevron-down arrow"></i>
+                        </div>
+                    </div>
+                    <div class="sidebar-submenu">
+                        <div class="submenu-item {% if request.resolver_match.url_name == 'reports:dashboard' %}active{% endif %}">
+                            <a href="{% url 'reports:dashboard' %}"><i class="fas fa-chart-pie"></i> Reports Dashboard</a>
+                        </div>
+                        <div class="submenu-item {% if request.resolver_match.url_name == 'eod_list' %}active{% endif %}">
+                            <a href="{% url 'eod_list' %}"><i class="fas fa-file-invoice"></i> EOD Reports</a>
+                        </div>
+                        <div class="submenu-item {% if request.resolver_match.url_name == 'reports:sales_journal_list' %}active{% endif %}">
+                            <a href="{% url 'reports:sales_journal_list' %}"><i class="fas fa-book"></i> Sales Journal</a>
+                        </div>
+                    </div>
+                {% endif %}
+
+                <!-- Fallback Reports link (if not owner, show basic EOD link) -->
+                {% if user.role != 'owner' and user.is_authenticated %}
+                    <div class="menu-item {% if request.resolver_match.url_name == 'eod_list' %}active{% endif %}">
+                        <a href="{% url 'eod_list' %}">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Reports</span>
+                        </a>
+                    </div>
+                {% endif %}
+
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Top Bar -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <div class="topbar-right">
+            {% if user.is_authenticated %}
+                <div class="user-info">
+                    <span><i class="fas fa-user"></i> {{ user.username }}</span>
+                    <span class="badge bg-info">{{ user.get_role_display }}</span>
+                </div>
+                <form action="{% url 'logout' %}" method="post" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Get sidebar state from localStorage
+        const sidebarState = localStorage.getItem('sidebarMinimized') === 'true';
+        
+        // Initialize sidebar state
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.querySelector('.main-content');
+        const topbar = document.querySelector('.topbar');
+        const minimizeBtn = document.getElementById('minimizeBtn');
+        
+        if (sidebarState) {
+            sidebar.classList.add('minimized');
+            mainContent.classList.add('sidebar-minimized');
+            topbar.classList.add('sidebar-minimized');
+            minimizeBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        }
+
+        // Sidebar Minimize Toggle
+        minimizeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            sidebar.classList.toggle('minimized');
+            mainContent.classList.toggle('sidebar-minimized');
+            topbar.classList.toggle('sidebar-minimized');
+            
+            if (sidebar.classList.contains('minimized')) {
+                minimizeBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+                localStorage.setItem('sidebarMinimized', 'true');
+            } else {
+                minimizeBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+                localStorage.setItem('sidebarMinimized', 'false');
+            }
+        });
+
+        // Sidebar Toggle (Mobile)
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+        sidebarToggle.addEventListener('click', function() {
+            sidebar.classList.toggle('show');
+            sidebarOverlay.classList.toggle('show');
+        });
+
+        sidebarOverlay.addEventListener('click', function() {
+            sidebar.classList.remove('show');
+            sidebarOverlay.classList.remove('show');
+        });
+
+        // Submenu Toggle
+        function toggleSubmenu(element) {
+            const submenu = element.nextElementSibling;
+            const menuToggle = element.querySelector('.menu-toggle');
+            
+            submenu.classList.toggle('show');
+            menuToggle.classList.toggle('expanded');
+        }
+
+        // Close sidebar on mobile when clicking a link
+        document.querySelectorAll('.sidebar-menu a').forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    sidebar.classList.remove('show');
+                    sidebarOverlay.classList.remove('show');
+                }
+            });
+        });
+
+        // Expand management menu on load if active
+        window.addEventListener('load', function() {
+            const activeSubmenu = document.querySelector('.sidebar-submenu .submenu-item.active');
+            if (activeSubmenu) {
+                const parent = activeSubmenu.closest('.sidebar-submenu');
+                const menuItem = parent.previousElementSibling;
+                parent.classList.add('show');
+                menuItem.querySelector('.menu-toggle').classList.add('expanded');
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

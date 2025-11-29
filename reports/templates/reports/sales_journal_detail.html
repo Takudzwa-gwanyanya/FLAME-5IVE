@@ -1,0 +1,135 @@
+
+<!-- reports/templates/reports/sales_journal_detail.html -->
+{% extends 'pos/base.html' %}
+{% load reports_extras %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Sales Journal Entry - {{ journal.journal_date }}</h2>
+        <div>
+            <a href="{% url 'reports:sales_journal_list' %}" class="btn btn-secondary">Back to Journal</a>
+            <a href="{% url 'reports:daily_sales_detail' journal.eod_report.id %}" 
+               class="btn btn-info">View Daily Transactions</a>
+        </div>
+    </div>
+    
+    <!-- Summary Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Total Sales</h6>
+                    <h4>${{ journal.total_sales_amount|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Cost of Goods Sold</h6>
+                    <h4>${{ journal.total_cost_of_goods|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Gross Profit</h6>
+                    <h4 class="text-success">${{ journal.gross_profit|floatformat:2 }}</h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-body">
+                    <h6>Profit Margin</h6>
+                    {% with profit_margin=journal.gross_profit|divide:journal.total_sales_amount|multiply:100 %}
+                    <h4>{{ profit_margin|floatformat:1 }}%</h4>
+                    {% endwith %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Additional Info -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Transactions:</strong> {{ journal.total_transactions }}</p>
+                            <p><strong>Cash Received:</strong> ${{ journal.total_cash_received|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Grocery Sales:</strong> ${{ journal.grocery_sales|floatformat:2 }}</p>
+                            <p><strong>Beverages Sales:</strong> ${{ journal.beverages_sales|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Posted By:</strong> {{ journal.posted_by.username }}</p>
+                            <p><strong>Posted At:</strong> {{ journal.posted_at|date:"Y-m-d H:i" }}</p>
+                        </div>
+                    </div>
+                    {% if journal.notes %}
+                    <hr>
+                    <p><strong>Notes:</strong> {{ journal.notes }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Product-Level Details -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Product Sales Breakdown</h5>
+        </div>
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Quantity Sold</th>
+                        <th>Unit Cost</th>
+                        <th>Unit Price</th>
+                        <th>Total Sales</th>
+                        <th>Total Cost</th>
+                        <th>Gross Profit</th>
+                        <th>Margin %</th>
+                        <th># Trans.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in line_items %}
+                    {% with profit_margin=item.gross_profit|divide:item.total_sales_amount|multiply:100 %}
+                    <tr>
+                        <td>{{ item.product.description }}</td>
+                        <td>{{ item.total_quantity_sold|floatformat:2 }}</td>
+                        <td>${{ item.unit_cost|floatformat:2 }}</td>
+                        <td>${{ item.unit_selling_price|floatformat:2 }}</td>
+                        <td>${{ item.total_sales_amount|floatformat:2 }}</td>
+                        <td>${{ item.total_cost_amount|floatformat:2 }}</td>
+                        <td class="{% if item.gross_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+                            ${{ item.gross_profit|floatformat:2 }}
+                        </td>
+                        <td>{{ profit_margin|floatformat:1 }}%</td>
+                        <td>{{ item.transaction_count }}</td>
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+                <tfoot class="table-secondary">
+                    <tr>
+                        <th colspan="4">Totals</th>
+                        <th>${{ journal.total_sales_amount|floatformat:2 }}</th>
+                        <th>${{ journal.total_cost_of_goods|floatformat:2 }}</th>
+                        <th class="text-success">${{ journal.gross_profit|floatformat:2 }}</th>
+                        <th colspan="2"></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

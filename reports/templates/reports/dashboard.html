@@ -1,0 +1,131 @@
+{% extends 'pos/base.html' %}
+{% load reports_extras %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Sales Reports Dashboard</h2>
+    
+    <div class="row mt-4">
+        <!-- EOD Reports Summary -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">EOD Reports</h5>
+                    <p>Pending: <strong>{{ eod_pending }}</strong></p>
+                    <p>Accepted: <strong>{{ eod_accepted }}</strong></p>
+                    <a href="{% url 'eod_list' %}" class="btn btn-sm btn-primary">View All</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sales Journal Summary -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Sales Journal (Last 30 Days)</h5>
+                    <p>Entries: <strong>{{ recent_journals.entry_count|default:0 }}</strong></p>
+                    <p>Total Sales: <strong>${{ recent_journals.total_sales|default:0|floatformat:2 }}</strong></p>
+                    <p>Gross Profit: <strong>${{ recent_journals.total_profit|default:0|floatformat:2 }}</strong></p>
+                    <a href="{% url 'reports:sales_journal_list' %}" class="btn btn-sm btn-primary">View Journal</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quick Actions -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Quick Actions</h5>
+                    <a href="{% url 'eod_submit' %}" class="btn btn-sm btn-success mb-2 w-100">Submit EOD Report</a>
+                    <a href="{% url 'reports:sales_journal_list' %}" class="btn btn-sm btn-info w-100">View Sales Journal</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Unposted Accepted Reports -->
+    {% if unposted_reports %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Accepted Reports Not Yet Posted to Journal</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Total Sales</th>
+                                <th>Transactions</th>
+                                <th>Accepted By</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for report in unposted_reports %}
+                            <tr>
+                                <td>{{ report.report_date }}</td>
+                                <td>${{ report.total_sales_amount|floatformat:2 }}</td>
+                                <td>{{ report.total_transactions }}</td>
+                                <td>{{ report.accepted_by.username }}</td>
+                                <td>
+                                    <a href="{% url 'reports:daily_sales_detail' report.id %}"
+                                       class="btn btn-sm btn-info">View</a>
+                                    {% if user.role == 'owner' %}
+                                    <a href="{% url 'reports:post_to_journal' report.id %}"
+                                       class="btn btn-sm btn-success">Post to Journal</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Recent Journal Entries -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Journal Entries</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Sales</th>
+                                <th>COGS</th>
+                                <th>Profit</th>
+                                <th>Transactions</th>
+                                <th>Posted By</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for journal in recent_journal_entries %}
+                            <tr>
+                                <td>{{ journal.journal_date }}</td>
+                                <td>${{ journal.total_sales_amount|floatformat:2 }}</td>
+                                <td>${{ journal.total_cost_of_goods|floatformat:2 }}</td>
+                                <td>${{ journal.gross_profit|floatformat:2 }}</td>
+                                <td>{{ journal.total_transactions }}</td>
+                                <td>{{ journal.posted_by.username }}</td>
+                                <td>
+                                    <a href="{% url 'reports:sales_journal_detail' journal.id %}"
+                                       class="btn btn-sm btn-primary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
